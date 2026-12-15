@@ -15,7 +15,7 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: lawwu/actions/checkout-uv@cb8f5ac82485c710a5a5efad0c0f09a7964a712e # v1.1.0
+      - uses: lawwu/actions/checkout-uv@7bd95330eaf9a561145352ab697ce42be9d7d9c2 # checkout-uv/v1.0.0
         with:
           version: '0.13.12'
           python-version: '3.11'
