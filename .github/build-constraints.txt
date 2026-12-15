@@ -1,0 +1,2 @@
+# setup.py imports pkg_resources during isolated builds.
+setuptools==80.9.0
