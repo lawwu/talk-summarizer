@@ -1,27 +1,30 @@
 name: Test
 
-on: [push, pull_request]
+on: [push, pull_request, workflow_call]
 
 permissions:
   contents: read
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python-version: ["3.9", "3.10", "3.11"]
     steps:
-    - uses: actions/checkout@v3
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
-      with:
-        python-version: ${{ matrix.python-version }}
-        cache: pip
-        cache-dependency-path: setup.py
-    - name: Install dependencies
-      run: |
-        pip install '.[test]'
-    - name: Run tests
-      run: |
-        pytest
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.12'
+          python-version: ${{ matrix.python-version }}
+          enable-cache: 'false'
+      - name: Install and test on Python ${{ matrix.python-version }}
+        run: |
+          uv venv --python "$UV_PYTHON" "$RUNNER_TEMP/tests"
+          source "$RUNNER_TEMP/tests/bin/activate"
+          # ReportLab 5 requires Python 3.10 or newer.
+          uv pip install --build-constraints .github/build-constraints.txt \
+            --torch-backend cpu '.[test]' "reportlab==4.4.10; python_version < '3.10'"
+          python -m pytest
